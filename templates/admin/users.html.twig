@@ -1,57 +1,51 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/layout/admin.html.twig' %}
 
-{% block title %}Utilisateurs - Uhay{% endblock %}
+{% block title %}Utilisateurs{% endblock %}
+{% block page_title %}Utilisateurs{% endblock %}
+{% block page_subtitle %}Comptes donneurs, preleveurs, admins centre et superadmins{% endblock %}
 
 {% block content %}
-    <section class="py-5">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-end mb-4">
-                <div>
-                    <p class="text-uhai fw-semibold mb-1">Super administration</p>
-                    <h1 class="h3 mb-0">Utilisateurs</h1>
-                </div>
-                <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-danger">Dashboard</a>
-            </div>
-
-            <div class="card alert-card">
-                <div class="card-body p-4">
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Nom</th>
-                                    <th>Email</th>
-                                    <th>Rôles</th>
-                                    <th>Statut</th>
-                                    <th class="text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for user in users %}
-                                    <tr>
-                                        <td>{{ user.fullName }}</td>
-                                        <td>{{ user.email }}</td>
-                                        <td>
-                                            {% for role in user.roles %}
-                                                <span class="badge text-bg-light text-dark">{{ role }}</span>
-                                            {% endfor %}
-                                        </td>
-                                        <td><span class="badge {{ user.active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ user.active ? 'Actif' : 'Inactif' }}</span></td>
-                                        <td class="text-end">
-                                            <form method="post" action="{{ path('admin_user_toggle', { id: user.id }) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('admin_user_toggle_' ~ user.id) }}">
-                                                <button class="btn btn-sm btn-outline-danger" type="submit">{{ user.active ? 'Désactiver' : 'Activer' }}</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                {% else %}
-                                    <tr><td colspan="5" class="text-muted">Aucun utilisateur.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Tous les utilisateurs</h2>
+            <span class="badge text-bg-light text-dark">{{ users|length }} compte(s)</span>
         </div>
-    </section>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Roles</th>
+                        <th>Statut</th>
+                        <th>Cree le</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td class="fw-semibold">{{ user.fullName }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% for role in user.roles %}
+                                <span class="badge text-bg-light text-dark">{{ role }}</span>
+                            {% endfor %}
+                        </td>
+                        <td><span class="badge {{ user.active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ user.active ? 'Actif' : 'Inactif' }}</span></td>
+                        <td>{{ user.createdAt|date('d/m/Y') }}</td>
+                        <td class="text-end">
+                            <form method="post" action="{{ path('admin_user_toggle', {id: user.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('admin_user_toggle_' ~ user.id) }}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">{{ user.active ? 'Desactiver' : 'Activer' }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-muted">Aucun utilisateur.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}

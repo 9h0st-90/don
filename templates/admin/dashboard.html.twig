@@ -1,170 +1,169 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/layout/admin.html.twig' %}
+
 {% block title %}Super Admin{% endblock %}
+{% block page_title %}Dashboard global{% endblock %}
+{% block page_subtitle %}Vue d'ensemble de Uhay aux Comores{% endblock %}
+{% block page_actions %}
+    <a href="{{ path('admin_center_new') }}" class="btn btn-uhay btn-sm"><i class="fas fa-plus me-1"></i> Nouveau centre</a>
+{% endblock %}
 
-{% block body %}
-<div style="padding:2.5rem 1rem;background:#f8fafc;min-height:calc(100vh - 130px)">
-<div class="container-custom">
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
 
-    <div style="margin-bottom:1.75rem">
-        <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin:0">
-            <i class="fas fa-shield-halved" style="color:#e74c3c;margin-right:.5rem"></i>Tableau de bord global
-        </h1>
-        <p style="font-size:14px;color:#64748b;margin:.3rem 0 0">Vue d'ensemble de DamuOne — Comores</p>
-    </div>
-
-    {# STATS — noms corrects du contrôleur AdminController #}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem">
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background:#dbeafe"><i class="fas fa-users" style="color:#1d4ed8"></i></div>
-            {# totalDonors — pas totalDonneurs #}
-            <div class="dash-stat-num">{{ totalDonors }}</div>
-            <div class="dash-stat-label">Donneurs inscrits</div>
+{% block content %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="fas fa-users"></i></div>
+                <div class="stat-value">{{ totalUsers }}</div>
+                <div class="stat-label">Utilisateurs inscrits</div>
+            </div>
         </div>
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background:#fee2e2"><i class="fas fa-hospital" style="color:#e74c3c"></i></div>
-            {# centersCount — pas totalCentres #}
-            <div class="dash-stat-num">{{ centersCount }}</div>
-            <div class="dash-stat-label">Centres partenaires</div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-danger-subtle text-danger"><i class="fas fa-heart-pulse"></i></div>
+                <div class="stat-value">{{ totalDonors }}</div>
+                <div class="stat-label">Donneurs</div>
+            </div>
         </div>
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background:#dcfce7"><i class="fas fa-droplet" style="color:#16a34a"></i></div>
-            {# totalDonations — pas totalDons #}
-            <div class="dash-stat-num">{{ totalDonations }}</div>
-            <div class="dash-stat-label">Dons enregistrés</div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="fas fa-droplet"></i></div>
+                <div class="stat-value">{{ donationsThisMonth }}</div>
+                <div class="stat-label">Dons ce mois</div>
+            </div>
         </div>
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background:#fef3c7"><i class="fas fa-bell" style="color:#d97706"></i></div>
-            {# activeAlerts — pas alertesActives #}
-            <div class="dash-stat-num">{{ activeAlerts }}</div>
-            <div class="dash-stat-label">Alertes actives</div>
-        </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
-
-        {# GRAPHIQUE DONS PAR MOIS #}
-        <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <h5 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 1.25rem">
-                <i class="fas fa-chart-bar" style="color:#e74c3c;margin-right:.5rem"></i>Dons par mois
-            </h5>
-            <canvas id="chartDons" height="220"></canvas>
-        </div>
-
-        {# GRAPHIQUE GROUPES SANGUINS #}
-        <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-            <h5 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 1.25rem">
-                <i class="fas fa-chart-pie" style="color:#e74c3c;margin-right:.5rem"></i>Donneurs par groupe sanguin
-            </h5>
-            <canvas id="chartGroupes" height="220"></canvas>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="fas fa-bell"></i></div>
+                <div class="stat-value">{{ activeAlerts }}</div>
+                <div class="stat-label">Alertes actives</div>
+            </div>
         </div>
     </div>
 
-    {# CARTE #}
-    <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:1.5rem">
-        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9">
-            <h5 style="font-size:15px;font-weight:700;color:#0f172a;margin:0">
-                <i class="fas fa-map-location-dot" style="color:#e74c3c;margin-right:.5rem"></i>Carte des centres — Moroni
-            </h5>
+    <div class="row g-4 mb-4">
+        <div class="col-xl-7">
+            <div class="panel h-100">
+                <div class="panel-header"><h2 class="panel-title">Dons par mois</h2></div>
+                <div class="p-3"><canvas id="chartDons" height="120"></canvas></div>
+            </div>
         </div>
-        <div id="map" style="height:380px;width:100%"></div>
+        <div class="col-xl-5">
+            <div class="panel h-100">
+                <div class="panel-header"><h2 class="panel-title">Donneurs par groupe sanguin</h2></div>
+                <div class="p-3"><canvas id="chartGroupes" height="160"></canvas></div>
+            </div>
+        </div>
     </div>
 
-    {# LISTE CENTRES #}
-    <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)">
-        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between">
-            <h5 style="font-size:15px;font-weight:700;color:#0f172a;margin:0">
-                <i class="fas fa-hospital" style="color:#e74c3c;margin-right:.5rem"></i>Centres partenaires
-            </h5>
-            <a href="{{ path('admin_centers') }}" style="font-size:12px;color:#e74c3c">Gérer →</a>
+    <div class="panel mb-4">
+        <div class="panel-header">
+            <h2 class="panel-title">Carte des centres - Moroni</h2>
+            <span class="badge text-bg-light text-dark">{{ centersCount }} centre(s)</span>
         </div>
-        <table style="width:100%;border-collapse:collapse">
-            <thead>
-                <tr style="background:#f8fafc">
-                    <th style="padding:.75rem 1.25rem;text-align:left;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase">Centre</th>
-                    <th style="padding:.75rem 1.25rem;text-align:left;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase">Adresse</th>
-                    <th style="padding:.75rem 1.25rem;text-align:left;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase">Téléphone</th>
-                </tr>
-            </thead>
-            <tbody>
-                {# centers — controller passe "centers" #}
-                {% for centre in centers %}
-                <tr style="border-top:1px solid #f1f5f9">
-                    {# centre.name, centre.address, centre.phone #}
-                    <td style="padding:.85rem 1.25rem;font-size:13px;font-weight:600;color:#0f172a">{{ centre.name }}</td>
-                    <td style="padding:.85rem 1.25rem;font-size:13px;color:#475569">{{ centre.address }}</td>
-                    <td style="padding:.85rem 1.25rem;font-size:13px;color:#475569">{{ centre.phone }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div id="map" style="height:380px"></div>
     </div>
 
-</div>
-</div>
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="panel h-100">
+                <div class="panel-header">
+                    <h2 class="panel-title">Centres hospitaliers</h2>
+                    <a href="{{ path('admin_centers') }}" class="btn btn-sm btn-outline-uhay">Gerer</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Centre</th><th>Adresse</th><th>Telephone</th></tr></thead>
+                        <tbody>
+                        {% for center in centers %}
+                            <tr>
+                                <td class="fw-semibold">{{ center.name }}</td>
+                                <td>{{ center.address }}</td>
+                                <td>{{ center.phone ?: 'Non renseigne' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" class="text-muted">Aucun centre.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="panel h-100">
+                <div class="panel-header">
+                    <h2 class="panel-title">Alertes actives</h2>
+                    <span class="badge text-bg-light text-dark">{{ activeAlerts }} active(s)</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Groupe</th><th>Centre</th><th>Date</th></tr></thead>
+                        <tbody>
+                        {% for alert in alerts %}
+                            <tr>
+                                <td><span class="badge badge-blood">{{ alert.bloodGroup.code }}</span></td>
+                                <td>{{ alert.healthCenter.name }}</td>
+                                <td>{{ alert.createdAt|date('d/m/Y H:i') }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" class="text-muted">Aucune alerte active.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block javascripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        new Chart(document.getElementById('chartDons'), {
+            type: 'bar',
+            data: {
+                labels: {{ monthLabels|json_encode|raw }},
+                datasets: [{
+                    label: 'Dons',
+                    data: {{ monthValues|json_encode|raw }},
+                    backgroundColor: 'rgba(192,57,43,.18)',
+                    borderColor: '#C0392B',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {responsive: true, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {stepSize: 1}}}}
+        });
 
-<script>
-// Graphique dons par mois
-// monthLabels / monthValues — pas moisLabels / moisData
-new Chart(document.getElementById('chartDons'), {
-    type: 'bar',
-    data: {
-        labels: {{ monthLabels|json_encode|raw }},
-        datasets: [{
-            label: 'Dons',
-            data: {{ monthValues|json_encode|raw }},
-            backgroundColor: 'rgba(231,76,60,.15)',
-            borderColor: '#e74c3c',
-            borderWidth: 2,
-            borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-        }
-    }
-});
+        new Chart(document.getElementById('chartGroupes'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ bloodGroupLabels|json_encode|raw }},
+                datasets: [{
+                    data: {{ bloodGroupValues|json_encode|raw }},
+                    backgroundColor: ['#C0392B','#E67E22','#F1C40F','#27AE60','#2980B9','#8E44AD','#16A085','#D81B60'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {responsive: true, plugins: {legend: {position: 'bottom'}}}
+        });
 
-// Graphique groupes sanguins
-// bloodGroupLabels / bloodGroupValues — pas groupesLabels / groupesData
-new Chart(document.getElementById('chartGroupes'), {
-    type: 'doughnut',
-    data: {
-        labels: {{ bloodGroupLabels|json_encode|raw }},
-        datasets: [{
-            data: {{ bloodGroupValues|json_encode|raw }},
-            backgroundColor: ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'],
-            borderWidth: 2, borderColor: 'white'
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'right', labels: { font: { size: 12 }, padding: 12 } } }
-    }
-});
+        const map = L.map('map').setView([-11.70, 43.255], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
 
-// Carte Leaflet
-// centerMarkers — pas centresJson
-const map = L.map('map').setView([-11.70, 43.255], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap'
-}).addTo(map);
-
-const markers = {{ centerMarkers|json_encode|raw }};
-markers.forEach(c => {
-    if (c.lat && c.lng) {
-        L.marker([c.lat, c.lng]).addTo(map)
-            .bindPopup(`<strong>${c.name}</strong><br><small>${c.address}</small><br><small>📞 ${c.phone}</small>`);
-    }
-});
-</script>
+        const markers = {{ centerMarkers|json_encode|raw }};
+        markers.forEach((center) => {
+            if (center.latitude !== null && center.longitude !== null) {
+                L.marker([center.latitude, center.longitude]).addTo(map)
+                    .bindPopup(`<strong>${center.name}</strong><br>${center.address || ''}<br>${center.phone || ''}`);
+            }
+        });
+    </script>
 {% endblock %}

@@ -53,6 +53,18 @@ class AdminController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult()
         ;
+        $totalUsers = (int) $entityManager->createQueryBuilder()
+            ->select('COUNT(u.id)')
+            ->from(User::class, 'u')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+        $totalDonations = (int) $entityManager->createQueryBuilder()
+            ->select('COUNT(donation.id)')
+            ->from(Donation::class, 'donation')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
         $donationsRows = $connection->fetchAllAssociative(
             "SELECT DATE_FORMAT(donation_date, '%Y-%m') AS month_key, COUNT(id) AS total
@@ -92,7 +104,9 @@ class AdminController extends AbstractController
         }, array_values(array_filter($centers, static fn (HealthCenter $center): bool => $center->getLatitude() !== null && $center->getLongitude() !== null)));
 
         return $this->render('admin/dashboard.html.twig', [
+            'totalUsers' => $totalUsers,
             'totalDonors' => $totalDonors,
+            'totalDonations' => $totalDonations,
             'donationsThisMonth' => $donationsThisMonth,
             'activeAlerts' => $activeAlerts,
             'centersCount' => $centersCount,
@@ -101,6 +115,9 @@ class AdminController extends AbstractController
             'bloodGroupLabels' => array_column($bloodGroupRows, 'code'),
             'bloodGroupValues' => array_map('intval', array_column($bloodGroupRows, 'total')),
             'centerMarkers' => $centerMarkers,
+            'centers' => $centers,
+            'users' => $entityManager->getRepository(User::class)->findBy([], ['createdAt' => 'DESC'], 8),
+            'alerts' => $entityManager->getRepository(BloodAlert::class)->findBy(['status' => BloodAlert::STATUS_ACTIVE], ['createdAt' => 'DESC'], 8),
         ]);
     }
 

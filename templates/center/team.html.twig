@@ -1,101 +1,71 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/layout/admin.html.twig' %}
 
 {% if form is not null %}
     {% form_theme form 'bootstrap_5_layout.html.twig' %}
 {% endif %}
 
-{% block title %}Equipe du centre - Uhay{% endblock %}
+{% block title %}Preleveurs{% endblock %}
+{% block page_title %}Preleveurs{% endblock %}
+{% block page_subtitle %}Equipe medicale rattachee a {{ center.name }}{% endblock %}
+{% block page_actions %}
+    {% if form is null %}
+        <a href="{{ path('center_team_new') }}" class="btn btn-uhay btn-sm"><i class="fas fa-plus me-1"></i> Ajouter</a>
+    {% endif %}
+{% endblock %}
 
 {% block content %}
-    <section class="py-5">
-        <div class="container">
-            <div class="row g-4">
-                <aside class="col-lg-3">
-                    <div class="card alert-card">
-                        <div class="card-body p-3">
-                            <p class="text-uhai fw-semibold mb-1">Centre</p>
-                            <h1 class="h5 mb-3">{{ center.name }}</h1>
-                            <div class="list-group list-group-flush">
-                                <a href="{{ path('center_dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
-                                <a href="{{ path('center_alerts') }}" class="list-group-item list-group-item-action">Alertes</a>
-                                <a href="{{ path('center_engagements') }}" class="list-group-item list-group-item-action">Engagements</a>
-                                <a href="{{ path('center_donation_new') }}" class="list-group-item list-group-item-action">Dons</a>
-                                <a href="{{ path('center_team') }}" class="list-group-item list-group-item-action active">Equipe</a>
-                            </div>
-                        </div>
+    {% if form is not null %}
+        <div class="panel mb-4">
+            <div class="panel-header">
+                <h2 class="panel-title">Ajouter un preleveur</h2>
+            </div>
+            <div class="p-4">
+                {{ form_start(form) }}
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ form_row(form.firstName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.lastName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.email) }}</div>
+                        <div class="col-md-6">{{ form_row(form.licenseNumber) }}</div>
+                        <div class="col-md-6">{{ form_row(form.plainPassword.first) }}</div>
+                        <div class="col-md-6">{{ form_row(form.plainPassword.second) }}</div>
                     </div>
-                </aside>
-
-                <div class="col-lg-9">
-                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-                        <div>
-                            <p class="text-uhai fw-semibold mb-1">Equipe médicale</p>
-                            <h2 class="h3 mb-0">Médecins et préleveurs</h2>
-                        </div>
-                        {% if form is null %}
-                            <a href="{{ path('center_team_new') }}" class="btn btn-uhai">Ajouter un préleveur</a>
-                        {% endif %}
-                    </div>
-
-                    {% if form is not null %}
-                        <div class="card alert-card mb-4">
-                            <div class="card-body p-4 p-md-5">
-                                <h3 class="h5 mb-3">Ajouter un préleveur</h3>
-                                {{ form_start(form) }}
-                                    <div class="row g-3">
-                                        <div class="col-md-6">{{ form_row(form.firstName) }}</div>
-                                        <div class="col-md-6">{{ form_row(form.lastName) }}</div>
-                                        <div class="col-md-6">{{ form_row(form.email) }}</div>
-                                        <div class="col-md-6">{{ form_row(form.licenseNumber) }}</div>
-                                        <div class="col-md-6">{{ form_row(form.plainPassword.first) }}</div>
-                                        <div class="col-md-6">{{ form_row(form.plainPassword.second) }}</div>
-                                    </div>
-
-                                    <button type="submit" class="btn btn-uhai mt-3">Créer le compte</button>
-                                    <a href="{{ path('center_team') }}" class="btn btn-outline-secondary mt-3">Annuler</a>
-                                {{ form_end(form) }}
-                            </div>
-                        </div>
-                    {% endif %}
-
-                    <div class="card alert-card">
-                        <div class="card-body p-4">
-                            {% if doctors is empty %}
-                                <p class="text-muted mb-0">Aucun médecin ou préleveur rattaché à ce centre.</p>
-                            {% else %}
-                                <div class="table-responsive">
-                                    <table class="table align-middle mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Nom</th>
-                                                <th>Email</th>
-                                                <th>Numéro</th>
-                                                <th>Statut</th>
-                                                <th>Créé le</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for doctor in doctors %}
-                                                <tr>
-                                                    <td>{{ doctor.user.fullName }}</td>
-                                                    <td>{{ doctor.user.email }}</td>
-                                                    <td>{{ doctor.licenseNumber ?: 'Non renseigné' }}</td>
-                                                    <td>
-                                                        <span class="badge {{ doctor.active and doctor.user.active ? 'text-bg-success' : 'text-bg-secondary' }}">
-                                                            {{ doctor.active and doctor.user.active ? 'Actif' : 'Inactif' }}
-                                                        </span>
-                                                    </td>
-                                                    <td>{{ doctor.createdAt|date('d/m/Y') }}</td>
-                                                </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+                    <button type="submit" class="btn btn-uhay mt-3">Creer le compte</button>
+                    <a href="{{ path('center_team') }}" class="btn btn-outline-secondary mt-3">Annuler</a>
+                {{ form_end(form) }}
             </div>
         </div>
-    </section>
+    {% endif %}
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Equipe du centre</h2>
+            <span class="badge text-bg-light text-dark">{{ doctors|length }} membre(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Numero professionnel</th>
+                        <th>Statut</th>
+                        <th>Cree le</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for doctor in doctors %}
+                    <tr>
+                        <td class="fw-semibold">{{ doctor.user.fullName }}</td>
+                        <td>{{ doctor.user.email }}</td>
+                        <td>{{ doctor.licenseNumber ?: 'Non renseigne' }}</td>
+                        <td><span class="badge {{ doctor.active and doctor.user.active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ doctor.active and doctor.user.active ? 'Actif' : 'Inactif' }}</span></td>
+                        <td>{{ doctor.createdAt|date('d/m/Y') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-muted">Aucun preleveur rattache a ce centre.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}

@@ -67,11 +67,47 @@ class CenterController extends AbstractController
             ->getResult()
         ;
 
+        $activeAlerts = $entityManager->getRepository(BloodAlert::class)->findBy(
+            ['healthCenter' => $center, 'status' => BloodAlert::STATUS_ACTIVE],
+            ['createdAt' => 'DESC'],
+            6
+        );
+        $donorProfiles = $this->findDonorProfilesLinkedToCenter($center, $entityManager);
+        $donations = $entityManager->getRepository(Donation::class)->findBy(
+            ['healthCenter' => $center],
+            ['donationDate' => 'DESC', 'createdAt' => 'DESC'],
+            6
+        );
+        $donationsCount = (int) $entityManager->createQueryBuilder()
+            ->select('COUNT(donation.id)')
+            ->from(Donation::class, 'donation')
+            ->andWhere('donation.healthCenter = :center')
+            ->setParameter('center', $center)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
         return $this->render('center/dashboard.html.twig', [
             'center' => $center,
             'activeAlertsCount' => $activeAlertsCount,
             'unseenEngagementsCount' => $unseenEngagementsCount,
             'recentEngagements' => $recentEngagements,
+            'activeAlerts' => $activeAlerts,
+            'donorProfiles' => array_slice($donorProfiles, 0, 6),
+            'donorsCount' => count($donorProfiles),
+            'donations' => $donations,
+            'donationsCount' => $donationsCount,
+        ]);
+    }
+
+    #[Route('/centre/donneurs', name: 'center_donors', methods: ['GET'])]
+    public function donors(EntityManagerInterface $entityManager): Response
+    {
+        $center = $this->getCurrentHealthCenter($entityManager);
+
+        return $this->render('center/donors.html.twig', [
+            'center' => $center,
+            'donorProfiles' => $this->findDonorProfilesLinkedToCenter($center, $entityManager),
         ]);
     }
 
@@ -93,6 +129,8 @@ class CenterController extends AbstractController
     #[Route('/centre/alertes/new', name: 'center_alert_new', methods: ['GET', 'POST'])]
     public function newAlert(Request $request, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_CENTER_ADMIN');
+
         $center = $this->getCurrentHealthCenter($entityManager);
         $user = $this->getCurrentUser();
         $alert = (new BloodAlert())
@@ -140,6 +178,8 @@ class CenterController extends AbstractController
     #[Route('/centre/alertes/{id}/resoudre', name: 'center_alert_resolve', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function resolveAlert(int $id, Request $request, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_CENTER_ADMIN');
+
         $center = $this->getCurrentHealthCenter($entityManager);
         $alert = $entityManager->getRepository(BloodAlert::class)->find($id);
 
@@ -211,7 +251,7 @@ class CenterController extends AbstractController
     public function newDonation(Request $request, EntityManagerInterface $entityManager): Response
     {
         $center = $this->getCurrentHealthCenter($entityManager);
-        $doctor = $this->getCurrentDoctor();
+        $doctor = $this->getCurrentUser()->getDoctor();
         $donorProfiles = $this->findDonorProfilesEngagedOnActiveAlerts($center, $entityManager);
 
         $donation = (new Donation())
@@ -254,6 +294,8 @@ class CenterController extends AbstractController
     #[Route('/centre/equipe', name: 'center_team', methods: ['GET'])]
     public function team(EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_CENTER_ADMIN');
+
         $center = $this->getCurrentHealthCenter($entityManager);
         $doctors = $entityManager->getRepository(Doctor::class)->findBy(
             ['healthCenter' => $center],
@@ -273,6 +315,8 @@ class CenterController extends AbstractController
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher
     ): Response {
+        $this->denyAccessUnlessGranted('ROLE_CENTER_ADMIN');
+
         $center = $this->getCurrentHealthCenter($entityManager);
         $doctors = $entityManager->getRepository(Doctor::class)->findBy(
             ['healthCenter' => $center],
@@ -419,5 +463,50 @@ class CenterController extends AbstractController
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * @return DonorProfile[]
+     */
+    private function findDonorProfilesLinkedToCenter(HealthCenter $center, EntityManagerInterface $entityManager): array
+    {
+        $profilesById = [];
+
+        $engagedProfiles = $entityManager->createQueryBuilder()
+            ->select('DISTINCT donorProfile', 'donorUser', 'bloodGroup')
+            ->from(DonorProfile::class, 'donorProfile')
+            ->join('donorProfile.user', 'donorUser')
+            ->join('donorProfile.bloodGroup', 'bloodGroup')
+            ->join('donorProfile.engagements', 'engagement')
+            ->join('engagement.bloodAlert', 'alert')
+            ->andWhere('alert.healthCenter = :center')
+            ->setParameter('center', $center)
+            ->orderBy('donorUser.lastName', 'ASC')
+            ->addOrderBy('donorUser.firstName', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach ($engagedProfiles as $profile) {
+            $profilesById[$profile->getId()] = $profile;
+        }
+
+        $donationProfiles = $entityManager->createQueryBuilder()
+            ->select('DISTINCT donorProfile', 'donorUser', 'bloodGroup')
+            ->from(DonorProfile::class, 'donorProfile')
+            ->join('donorProfile.user', 'donorUser')
+            ->join('donorProfile.bloodGroup', 'bloodGroup')
+            ->join('donorProfile.donations', 'donation')
+            ->andWhere('donation.healthCenter = :center')
+            ->setParameter('center', $center)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach ($donationProfiles as $profile) {
+            $profilesById[$profile->getId()] = $profile;
+        }
+
+        return array_values($profilesById);
     }
 }

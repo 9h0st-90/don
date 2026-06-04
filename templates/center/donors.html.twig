@@ -1,0 +1,47 @@
+{% extends 'admin/layout/admin.html.twig' %}
+
+{% block title %}Donneurs du centre{% endblock %}
+{% block page_title %}Donneurs{% endblock %}
+{% block page_subtitle %}Donneurs ayant repondu aux urgences ou donne dans {{ center.name }}{% endblock %}
+{% block page_actions %}
+    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()"><i class="fas fa-file-pdf me-1"></i> Export PDF</button>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Liste des donneurs</h2>
+            <span class="badge text-bg-light text-dark">{{ donorProfiles|length }} donneur(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Groupe sanguin</th>
+                        <th>Telephone</th>
+                        <th>Adresse</th>
+                        <th>Dernier don</th>
+                        <th>Prochain don possible</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for donor in donorProfiles %}
+                    <tr>
+                        <td class="fw-semibold">{{ donor.user.fullName }}</td>
+                        <td>{{ donor.user.email }}</td>
+                        <td><span class="badge badge-blood">{{ donor.bloodGroup.code }}</span></td>
+                        <td>{{ donor.phone }}</td>
+                        <td>{{ donor.address }}</td>
+                        <td>{{ donor.lastDonationDate ? donor.lastDonationDate|date('d/m/Y') : 'Aucun' }}</td>
+                        <td>{{ donor.nextDonationDate ? donor.nextDonationDate|date('d/m/Y') : 'Des maintenant' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-muted">Aucun donneur lie a ce centre pour le moment.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

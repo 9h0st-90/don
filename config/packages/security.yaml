@@ -49,7 +49,7 @@ security:
         - { path: ^/register$, roles: PUBLIC_ACCESS }
         - { path: ^/alertes/\d+/(quiz|engagement)$, roles: ROLE_USER }
         - { path: ^/admin, roles: ROLE_SUPER_ADMIN }
-        - { path: ^/centre, roles: ROLE_CENTER_ADMIN }
+        - { path: ^/centre, roles: ROLE_DOCTOR }
         - { path: ^/donneur/inscription$, roles: ROLE_USER }
         - { path: ^/donneur/profil$, roles: ROLE_USER }
         - { path: ^/donneur/notifications$, roles: ROLE_USER }
