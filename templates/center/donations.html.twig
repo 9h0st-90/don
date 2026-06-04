@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Enregistrer un don - Uhay{% endblock %}
+
+{% block content %}
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <aside class="col-lg-3">
+                    <div class="card alert-card">
+                        <div class="card-body p-3">
+                            <p class="text-uhai fw-semibold mb-1">Centre</p>
+                            <h1 class="h5 mb-3">{{ center.name }}</h1>
+                            <div class="list-group list-group-flush">
+                                <a href="{{ path('center_dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
+                                <a href="{{ path('center_alerts') }}" class="list-group-item list-group-item-action">Alertes</a>
+                                <a href="{{ path('center_engagements') }}" class="list-group-item list-group-item-action">Engagements</a>
+                                <a href="{{ path('center_donation_new') }}" class="list-group-item list-group-item-action active">Dons</a>
+                                <a href="{{ path('center_team') }}" class="list-group-item list-group-item-action">Equipe</a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="col-lg-9">
+                    <div class="mb-4">
+                        <p class="text-uhai fw-semibold mb-1">Gestion des dons</p>
+                        <h2 class="h3 mb-0">Enregistrer un don effectué</h2>
+                    </div>
+
+                    <div class="card alert-card">
+                        <div class="card-body p-4 p-md-5">
+                            {% if donorProfiles is empty %}
+                                <div class="alert alert-warning mb-0" role="alert">
+                                    Aucun donneur engage sur une alerte active de ce centre.
+                                </div>
+                            {% else %}
+                                {{ form_start(form) }}
+                                    {{ form_row(form.donorProfile) }}
+                                    {{ form_row(form.donationDate) }}
+
+                                    <button type="submit" class="btn btn-uhai mt-3">Enregistrer le don</button>
+                                {{ form_end(form) }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

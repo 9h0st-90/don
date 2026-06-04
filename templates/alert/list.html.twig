@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% block title %}Toutes les alertes{% endblock %}
+
+{% block body %}
+<div style="padding:2.5rem 1rem;background:#f8fafc;min-height:calc(100vh - 130px)">
+<div class="container-custom">
+
+    <div class="page-header">
+        <h1><i class="fas fa-bell" style="color:#e74c3c;margin-right:.5rem"></i>Alertes de don de sang</h1>
+        <p>{{ alerts|length }} alerte{{ alerts|length > 1 ? 's' : '' }} active{{ alerts|length > 1 ? 's' : '' }} en ce moment</p>
+    </div>
+
+    {% if alerts|length > 0 %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem">
+        {% for alert in alerts %}
+        <div class="alerte-card">
+            <div class="alerte-header">
+                {# bloodGroup.code — pas label #}
+                <span class="groupe-sang">🩸 {{ alert.bloodGroup.code }}</span>
+                <span class="urgence-badge"><span class="urgence-dot"></span>URGENT</span>
+            </div>
+            <div class="alerte-body">
+                {# healthCenter.name — pas nom #}
+                <div class="hopital-name">{{ alert.healthCenter.name }}</div>
+                {# createdAt — pas dateCreation #}
+                <div class="alerte-time"><i class="far fa-clock"></i> {{ alert.createdAt|date('d/m/Y à H:i') }}</div>
+                <div class="alerte-detail">
+                    <span>Localisation</span>
+                    {# healthCenter.address — pas adresse #}
+                    <span>{{ alert.healthCenter.address }}</span>
+                </div>
+                <div class="alerte-detail">
+                    <span>Téléphone</span>
+                    {# healthCenter.phone — pas telephone #}
+                    <strong>{{ alert.healthCenter.phone }}</strong>
+                </div>
+                <div class="alerte-detail">
+                    <span>Engagements</span>
+                    {# engagements|length — pas nombreEngagements #}
+                    <strong style="color:#e74c3c">{{ alert.engagements|length }}</strong>
+                </div>
+                {% if alert.message %}
+                <div style="font-size:12px;color:#64748b;margin-top:.5rem;padding:.5rem;background:#f8fafc;border-radius:6px;border-left:3px solid #e74c3c">{{ alert.message }}</div>
+                {% endif %}
+                <a href="{{ path('alert_show', {id: alert.id}) }}" class="btn-donner">
+                    <i class="fas fa-hand-holding-heart"></i> Voir l'alerte & s'engager
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:5rem 1rem;background:white;border-radius:16px;border:1px solid #e2e8f0">
+        <div style="font-size:56px;margin-bottom:1rem">🩸</div>
+        <h3 style="font-size:18px;font-weight:700;color:#0f172a;margin-bottom:.5rem">Aucune urgence active</h3>
+        <p style="font-size:14px;color:#64748b">Tous les besoins sont couverts pour le moment.</p>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

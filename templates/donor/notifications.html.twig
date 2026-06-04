@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes notifications{% endblock %}
+
+{% block body %}
+<div style="padding:2.5rem 1rem;background:#f8fafc;min-height:calc(100vh - 130px)">
+<div style="max-width:680px;margin:0 auto">
+
+    <div class="page-header">
+        <h1><i class="fas fa-bell" style="color:#e74c3c;margin-right:.5rem"></i>Mes notifications</h1>
+        <p>{{ notifications|length }} notification{{ notifications|length > 1 ? 's' : '' }}</p>
+    </div>
+
+    {% if notifications|length > 0 %}
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+        {% for notif in notifications %}
+        {# notif.read — isRead() en Twig devient .read #}
+        <div style="background:{{ not notif.read ? '#fffbeb' : 'white' }};border-radius:14px;border:1px solid {{ not notif.read ? '#fde68a' : '#e2e8f0' }};padding:1.1rem 1.25rem;display:flex;align-items:flex-start;gap:1rem;box-shadow:0 1px 6px rgba(0,0,0,.04)">
+            <div style="width:40px;height:40px;background:#fee2e2;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <i class="fas fa-bell" style="color:#e74c3c;font-size:16px"></i>
+            </div>
+            <div style="flex:1">
+                <div style="font-size:13px;font-weight:{{ not notif.read ? '600' : '400' }};color:#0f172a;line-height:1.5">
+                    {{ notif.message }}
+                </div>
+                {# createdAt — pas dateCreation #}
+                <div style="font-size:12px;color:#94a3b8;margin-top:.3rem">
+                    <i class="fas fa-clock fa-xs"></i> {{ notif.createdAt|date('d/m/Y à H:i') }}
+                </div>
+                {% if notif.bloodAlert %}
+                <a href="{{ path('alert_show', {id: notif.bloodAlert.id}) }}" style="font-size:12px;color:#e74c3c;font-weight:600;margin-top:.4rem;display:inline-block">
+                    Voir l'alerte →
+                </a>
+                {% endif %}
+            </div>
+            {% if not notif.read %}
+            <span style="width:8px;height:8px;background:#e74c3c;border-radius:50%;flex-shrink:0;margin-top:4px"></span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:4rem 1rem;background:white;border-radius:16px;border:1px solid #e2e8f0">
+        <i class="fas fa-bell-slash" style="font-size:48px;color:#e2e8f0;margin-bottom:1rem;display:block"></i>
+        <h3 style="font-size:17px;font-weight:700;color:#0f172a;margin-bottom:.5rem">Aucune notification</h3>
+        <p style="font-size:14px;color:#64748b">Vous serez notifié quand votre groupe sanguin est requis.</p>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

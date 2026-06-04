@@ -1,0 +1,160 @@
+{% extends 'base.html.twig' %}
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+
+{# HERO #}
+<section style="background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);padding:4rem 0">
+<div class="container-custom">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:3rem">
+
+    <div style="flex:1;min-width:280px">
+        <div class="section-tag">🩸 Urgence & Solidarité</div>
+        <h1 style="font-size:clamp(2rem,4vw,2.8rem);font-weight:800;line-height:1.2;margin-bottom:1rem;color:#0f172a">
+            Donnez du sang, <span style="color:#e74c3c">sauvez des vies</span> aux Comores
+        </h1>
+        <p style="font-size:1rem;color:#475569;margin-bottom:2rem;line-height:1.7">
+            DamuOne met en relation les donneurs et les établissements de santé.
+            Recevez des alertes ciblées selon votre groupe sanguin.
+        </p>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+            {% if not app.user %}
+                <a href="{{ path('app_register') }}" class="btn-primary-custom"><i class="fas fa-heartbeat"></i> Devenir donneur</a>
+                <a href="{{ path('alert_list') }}"   class="btn-outline-custom"><i class="fas fa-bell"></i> Voir les alertes</a>
+            {% elseif not is_granted('ROLE_DONOR') %}
+                <a href="{{ path('donor_register') }}" class="btn-primary-custom"><i class="fas fa-heart"></i> Compléter mon profil donneur</a>
+            {% else %}
+                <a href="{{ path('alert_list') }}"    class="btn-primary-custom"><i class="fas fa-bell"></i> Voir les urgences actives</a>
+                <a href="{{ path('donor_profile') }}" class="btn-outline-custom"><i class="fas fa-user"></i> Mon profil</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;min-width:260px">
+        <div class="stat-card"><div class="stat-number">{{ alerts|length }}</div><div class="stat-label">Urgences actives</div></div>
+        <div class="stat-card"><div class="stat-number">3</div><div class="stat-label">Centres partenaires</div></div>
+        <div class="stat-card"><div class="stat-number">8</div><div class="stat-label">Groupes sanguins</div></div>
+        <div class="stat-card"><div class="stat-number">🩸</div><div class="stat-label">Sauvez des vies</div></div>
+    </div>
+</div>
+</div>
+</section>
+
+{# ALERTES ACTIVES #}
+<section style="padding:4rem 0;background:white">
+<div class="container-custom">
+    <div style="text-align:center;margin-bottom:3rem">
+        <div class="section-tag">Alertes en cours</div>
+        <h2 class="section-title">Besoins urgents de sang</h2>
+        <p style="color:#64748b">Les centres de santé des Comores ont besoin de vous</p>
+    </div>
+
+    {% if alerts|length > 0 %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem">
+        {% for alert in alerts %}
+        <div class="alerte-card">
+            <div class="alerte-header">
+                {# bloodGroup.code — champ principal de BloodGroup #}
+                <span class="groupe-sang">🩸 {{ alert.bloodGroup.code }}</span>
+                <span class="urgence-badge"><span class="urgence-dot"></span>URGENT</span>
+            </div>
+            <div class="alerte-body">
+                {# healthCenter.name — HealthCenter utilise name pas nom #}
+                <div class="hopital-name">{{ alert.healthCenter.name }}</div>
+                {# createdAt — BloodAlert utilise createdAt pas dateCreation #}
+                <div class="alerte-time"><i class="far fa-clock"></i> {{ alert.createdAt|date('d/m/Y à H:i') }}</div>
+                <div class="alerte-detail">
+                    <span>Localisation</span>
+                    {# healthCenter.address — pas adresse #}
+                    <span>{{ alert.healthCenter.address }}</span>
+                </div>
+                <div class="alerte-detail">
+                    <span>Donneurs engagés</span>
+                    {# engagements|length — pas nombreEngagements #}
+                    <strong style="color:#e74c3c">{{ alert.engagements|length }}</strong>
+                </div>
+                {% if alert.message %}
+                <div style="font-size:12px;color:#64748b;margin-top:.5rem;padding:.5rem;background:#f8fafc;border-radius:6px;border-left:3px solid #e74c3c">{{ alert.message }}</div>
+                {% endif %}
+                <a href="{{ path('alert_show', {id: alert.id}) }}" class="btn-donner">
+                    <i class="fas fa-hand-holding-heart"></i> Voir l'alerte
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:2rem">
+        <a href="{{ path('alert_list') }}" class="btn-outline-custom">Voir toutes les alertes <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:4rem 1rem;border:2px dashed #e2e8f0;border-radius:16px">
+        <div style="font-size:48px;margin-bottom:1rem">🩸</div>
+        <div style="font-size:18px;font-weight:700;color:#0f172a;margin-bottom:.5rem">Aucune urgence en cours</div>
+        <div style="font-size:14px;color:#64748b">Toutes les urgences sont résolues. Merci aux donneurs !</div>
+    </div>
+    {% endif %}
+</div>
+</section>
+
+{# COMMENT ÇA MARCHE #}
+<section style="padding:4rem 0;background:#f8fafc">
+<div class="container-custom">
+    <div style="text-align:center;margin-bottom:2rem">
+        <div class="section-tag">Processus simple</div>
+        <h2 class="section-title">Comment ça fonctionne ?</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem">
+        {% for step in [
+            {num:'1',title:'Inscription',           desc:"Créez votre compte et renseignez votre groupe sanguin."},
+            {num:'2',title:'Recevez les alertes',   desc:"Soyez notifié quand votre groupe sanguin est requis."},
+            {num:'3',title:'Passez le quiz',         desc:"Vérifiez votre éligibilité en quelques questions."},
+            {num:'4',title:"Engagez-vous",           desc:"Confirmez et rendez-vous au centre concerné."}
+        ] %}
+        <div class="step-card">
+            <div class="step-number">{{ step.num }}</div>
+            <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:.5rem">{{ step.title }}</h3>
+            <p style="font-size:.85rem;color:#64748b">{{ step.desc }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</section>
+
+{# TÉMOIGNAGES #}
+<section style="padding:4rem 0;background:white">
+<div class="container-custom">
+    <div style="text-align:center;margin-bottom:2rem">
+        <div class="section-tag">Ils témoignent</div>
+        <h2 class="section-title">Ce que disent nos donneurs</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem">
+        {% for t in [
+            {texte:'"Grâce à DamuOne, j\'ai pu donner mon sang pour sauver un enfant à Moroni. Une expérience inoubliable !"',auteur:'Ahmed, 32 ans',role:'Donneur régulier'},
+            {texte:'"La plateforme est simple et rapide. Dès qu\'il y a un besoin de mon groupe, je suis notifié immédiatement."',auteur:'Mariama, 28 ans',role:'Donneuse active'},
+            {texte:'"En tant que centre de santé, DamuOne nous aide à trouver rapidement des donneurs compatibles."',auteur:'Dr. Said',role:'CHU El-Maarouf'}
+        ] %}
+        <div class="testimonial-card">
+            <div style="color:#e74c3c;margin-bottom:.75rem"><i class="fas fa-quote-left fa-lg"></i></div>
+            <div style="font-style:italic;font-size:.9rem;line-height:1.6;color:#334155;margin-bottom:1rem">{{ t.texte }}</div>
+            <div style="font-weight:600;color:#0f172a;font-size:.85rem">{{ t.auteur }}</div>
+            <div style="font-size:.75rem;color:#94a3b8">{{ t.role }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</section>
+
+{# CTA #}
+<section class="cta-section">
+<div class="container-custom">
+    <h2 style="font-size:1.8rem;font-weight:700;color:white;margin-bottom:.5rem">Prêt à faire la différence ?</h2>
+    <p style="color:#94a3b8;margin-bottom:2rem">Rejoignez notre communauté de donneurs aux Comores</p>
+    {% if not app.user %}
+    <a href="{{ path('app_register') }}" class="btn-primary-custom" style="padding:.85rem 2rem"><i class="fas fa-heart"></i> Devenir donneur maintenant</a>
+    {% else %}
+    <a href="{{ path('alert_list') }}"   class="btn-primary-custom" style="padding:.85rem 2rem"><i class="fas fa-bell"></i> Voir les urgences</a>
+    {% endif %}
+</div>
+</section>
+
+{% endblock %}

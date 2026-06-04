@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon profil donneur{% endblock %}
+
+{% block body %}
+<div style="padding:2.5rem 1rem;background:#f8fafc">
+<div class="container-custom">
+
+    <div class="page-header">
+        <h1><i class="fas fa-user-circle" style="color:#e74c3c;margin-right:.5rem"></i>Mon profil donneur</h1>
+        <p>Gérez vos informations personnelles</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;flex-wrap:wrap">
+
+        {# CARTE IDENTITÉ — controller passe "profile" pas "donor" #}
+        <div>
+            <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+                <div style="background:linear-gradient(135deg,#e74c3c,#c0392b);padding:1.5rem;text-align:center">
+                    <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin:0 auto .75rem">
+                        {# firstName — pas prenom #}
+                        <span style="font-size:26px;font-weight:800;color:white">{{ app.user.firstName|first|upper }}</span>
+                    </div>
+                    {# fullName — pas nomComplet #}
+                    <div style="font-size:16px;font-weight:700;color:white">{{ app.user.fullName }}</div>
+                    <div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:3px">{{ app.user.email }}</div>
+                </div>
+                <div style="padding:1.25rem">
+                    <div style="text-align:center;margin-bottom:1rem">
+                        <div style="font-size:11px;color:#94a3b8;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em">Groupe sanguin</div>
+                        {# bloodGroup.code — pas label #}
+                        <div style="display:inline-block;padding:.4rem 1.2rem;border-radius:50px;background:#fee2e2;color:#e74c3c;font-size:20px;font-weight:800">
+                            🩸 {{ profile.bloodGroup.code }}
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid #f1f5f9">
+                        <i class="fas fa-venus-mars" style="width:16px;color:#94a3b8;font-size:13px"></i>
+                        <span style="font-size:12px;color:#64748b;flex:1">Sexe</span>
+                        {# sex — pas sexe #}
+                        <span style="font-size:13px;font-weight:500;color:#0f172a">{{ profile.sex|capitalize }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid #f1f5f9">
+                        <i class="fas fa-phone" style="width:16px;color:#94a3b8;font-size:13px"></i>
+                        <span style="font-size:12px;color:#64748b;flex:1">Téléphone</span>
+                        {# phone — pas telephone #}
+                        <span style="font-size:13px;font-weight:500;color:#0f172a">{{ profile.phone }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid #f1f5f9">
+                        <i class="fas fa-location-dot" style="width:16px;color:#94a3b8;font-size:13px"></i>
+                        <span style="font-size:12px;color:#64748b;flex:1">Adresse</span>
+                        {# address — pas adresse #}
+                        <span style="font-size:13px;font-weight:500;color:#0f172a">{{ profile.address ?? 'Non renseignée' }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0">
+                        <i class="fas fa-gift" style="width:16px;color:#94a3b8;font-size:13px"></i>
+                        <span style="font-size:12px;color:#64748b;flex:1">Total dons</span>
+                        {# donations|length — pas nombreDons #}
+                        <span style="font-size:13px;font-weight:500;color:#0f172a">{{ profile.donations|length }} don{{ profile.donations|length > 1 ? 's' : '' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {# Prochain don — peutDonner() existe, lastDonationDate pas dateDernierDon #}
+            <div style="margin-top:1rem;background:{{ profile.canDonate ? '#f0fdf4' : '#fef9ec' }};border:1px solid {{ profile.canDonate ? '#a7f3d0' : '#fde68a' }};border-radius:12px;padding:1rem">
+                <div style="font-size:12px;font-weight:600;color:{{ profile.canDonate ? '#166534' : '#92400e' }};margin-bottom:.3rem">
+                    <i class="fas {{ profile.canDonate ? 'fa-circle-check' : 'fa-clock' }}"></i>
+                    {{ profile.canDonate ? 'Éligible au don' : 'Prochain don possible' }}
+                </div>
+                {% if not profile.canDonate and profile.lastDonationDate %}
+                    <div style="font-size:13px;color:#92400e">Le {{ profile.lastDonationDate|date_modify('+3 months')|date('d/m/Y') }}</div>
+                {% elseif profile.canDonate %}
+                    <div style="font-size:13px;color:#166534">Vous pouvez donner maintenant</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# FORMULAIRE MODIFICATION #}
+        <div>
+            <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.75rem;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+                <h5 style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:1.5rem">
+                    <i class="fas fa-pen" style="color:#e74c3c;margin-right:.5rem"></i>Modifier mes informations
+                </h5>
+
+                {# form — pas donorForm #}
+                {{ form_start(form) }}
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+                    <div>
+                        <label class="form-label-damu">Téléphone</label>
+                        {{ form_widget(form.phone, {'attr': {'class':'form-control-damu'}}) }}
+                    </div>
+                    <div>
+                        <label class="form-label-damu">Adresse</label>
+                        {{ form_widget(form.address, {'attr': {'class':'form-control-damu'}}) }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom:1.5rem">
+                    <label class="form-label-damu">Groupe sanguin</label>
+                    {{ form_widget(form.bloodGroup, {'attr': {'class':'form-control-damu'}}) }}
+                </div>
+
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fas fa-floppy-disk"></i> Enregistrer
+                </button>
+
+                {{ form_end(form) }}
+            </div>
+
+            {# Engagements en cours — engagements de profile #}
+            {% if profile.engagements|length > 0 %}
+            <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.75rem;margin-top:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+                <h5 style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:1.25rem">
+                    <i class="fas fa-handshake" style="color:#e74c3c;margin-right:.5rem"></i>Mes engagements en cours
+                </h5>
+                {% for eng in profile.engagements %}
+                <div style="display:flex;align-items:center;gap:1rem;padding:.85rem;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:.75rem">
+                    <div style="width:40px;height:40px;background:#fee2e2;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#e74c3c;flex-shrink:0">
+                        {# bloodAlert.bloodGroup.code #}
+                        {{ eng.bloodAlert.bloodGroup.code }}
+                    </div>
+                    <div style="flex:1">
+                        <div style="font-size:13px;font-weight:600;color:#0f172a">{{ eng.bloodAlert.healthCenter.name }}</div>
+                        {# createdAt — pas dateEngagement #}
+                        <div style="font-size:12px;color:#94a3b8">{{ eng.createdAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                    {# status — pas statut #}
+                    <span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:#fef3c7;color:#92400e">
+                        {{ eng.status|replace({'_':' '})|capitalize }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+</div>
+{% endblock %}

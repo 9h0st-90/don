@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% if form is not null %}
+    {% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% endif %}
+
+{% block title %}Centres - Uhay{% endblock %}
+
+{% block content %}
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <p class="text-uhai fw-semibold mb-1">Super administration</p>
+                    <h1 class="h3 mb-0">Centres hospitaliers</h1>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-danger">Dashboard</a>
+                    {% if form is null %}
+                        <a href="{{ path('admin_center_new') }}" class="btn btn-uhai">Créer un centre</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if form is not null %}
+                <div class="card alert-card mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5 mb-3">Créer un centre</h2>
+                        {{ form_start(form) }}
+                            <div class="row g-3">
+                                <div class="col-md-6">{{ form_row(form.name) }}</div>
+                                <div class="col-md-6">{{ form_row(form.phone) }}</div>
+                                <div class="col-12">{{ form_row(form.address) }}</div>
+                                <div class="col-md-6">{{ form_row(form.latitude) }}</div>
+                                <div class="col-md-6">{{ form_row(form.longitude) }}</div>
+                            </div>
+                            <button type="submit" class="btn btn-uhai mt-3">Enregistrer</button>
+                            <a href="{{ path('admin_centers') }}" class="btn btn-outline-secondary mt-3">Annuler</a>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card alert-card">
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Adresse</th>
+                                    <th>Téléphone</th>
+                                    <th>Coordonnées</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for center in centers %}
+                                    <tr>
+                                        <td>{{ center.name }}</td>
+                                        <td>{{ center.address }}</td>
+                                        <td>{{ center.phone ?: 'Non renseigné' }}</td>
+                                        <td>{{ center.latitude }}, {{ center.longitude }}</td>
+                                        <td><span class="badge {{ center.active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ center.active ? 'Actif' : 'Inactif' }}</span></td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="5" class="text-muted">Aucun centre.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

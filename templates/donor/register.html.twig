@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% block title %}S'enregistrer comme donneur{% endblock %}
+
+{% block body %}
+<div style="padding:2.5rem 1rem;background:#f8fafc;min-height:calc(100vh - 130px)">
+<div style="max-width:540px;margin:0 auto">
+
+    <div style="text-align:center;margin-bottom:2rem">
+        <div style="width:52px;height:52px;background:#fee2e2;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem">
+            <i class="fas fa-hand-holding-heart" style="color:#e74c3c;font-size:22px"></i>
+        </div>
+        <h1 style="font-size:22px;font-weight:800;color:#0f172a;margin:0">Devenez donneur</h1>
+        <p style="font-size:14px;color:#64748b;margin:.4rem 0 0">Complétez votre profil pour répondre aux urgences</p>
+    </div>
+
+    <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:2rem;box-shadow:0 2px 15px rgba(0,0,0,.05)">
+
+        {# Le contrôleur passe la variable "form" #}
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+            <div>
+                {# birthDate — pas dateNaissance #}
+                <label class="form-label-damu">Date de naissance</label>
+                {{ form_widget(form.birthDate, {'attr': {'class':'form-control-damu'}}) }}
+                <div class="form-error">{{ form_errors(form.birthDate) }}</div>
+            </div>
+            <div>
+                {# sex — pas sexe #}
+                <label class="form-label-damu">Sexe</label>
+                {{ form_widget(form.sex, {'attr': {'class':'form-control-damu'}}) }}
+                <div class="form-error">{{ form_errors(form.sex) }}</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom:1rem">
+            <label class="form-label-damu">Groupe sanguin</label>
+            {{ form_widget(form.bloodGroup, {'attr': {'class':'form-control-damu'}}) }}
+            <div class="form-error">{{ form_errors(form.bloodGroup) }}</div>
+        </div>
+
+        <div style="margin-bottom:1rem">
+            {# phone — pas telephone #}
+            <label class="form-label-damu">Téléphone</label>
+            <div class="input-icon">
+                <i class="fas fa-phone"></i>
+                {{ form_widget(form.phone, {'attr': {'class':'form-control-damu','placeholder':'Ex: 3269876'}}) }}
+            </div>
+            <div class="form-error">{{ form_errors(form.phone) }}</div>
+        </div>
+
+        <div style="margin-bottom:1.5rem">
+            {# address — pas adresse #}
+            <label class="form-label-damu">Adresse / Quartier</label>
+            <div class="input-icon">
+                <i class="fas fa-location-dot"></i>
+                {{ form_widget(form.address, {'attr': {'class':'form-control-damu','placeholder':'Ex: Moroni Hamramba'}}) }}
+            </div>
+            <div class="form-error">{{ form_errors(form.address) }}</div>
+        </div>
+
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:.85rem 1rem;margin-bottom:1.5rem;font-size:13px;color:#0369a1;display:flex;gap:.75rem">
+            <i class="fas fa-circle-info" style="flex-shrink:0;margin-top:2px"></i>
+            <span>Ces informations sont confidentielles et ne seront visibles que par les centres de santé lors de vos engagements.</span>
+        </div>
+
+        <button type="submit" class="btn-primary-custom" style="width:100%;justify-content:center;padding:12px;font-size:14px">
+            <i class="fas fa-heart"></i> Valider mon profil donneur
+        </button>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+</div>
+{% endblock %}

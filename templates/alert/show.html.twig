@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+{% block title %}Alerte — {{ alert.bloodGroup.code }}{% endblock %}
+
+{% block body %}
+<div style="padding:2.5rem 1rem;background:#f8fafc;min-height:calc(100vh - 130px)">
+<div class="container-custom">
+
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:1.5rem">
+        <a href="{{ path('app_home') }}" style="color:#e74c3c">Accueil</a> &rsaquo;
+        <a href="{{ path('alert_list') }}" style="color:#e74c3c">Alertes</a> &rsaquo;
+        <span>{{ alert.bloodGroup.code }} — {{ alert.healthCenter.name }}</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start">
+
+        {# DÉTAIL ALERTE #}
+        <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+            <div style="background:linear-gradient(135deg,#e74c3c,#c0392b);padding:1.75rem">
+                <div style="display:flex;align-items:center;gap:1rem">
+                    <div style="width:64px;height:64px;background:rgba(255,255,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:white">
+                        {{ alert.bloodGroup.code }}
+                    </div>
+                    <div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:.3rem">ALERTE URGENTE</div>
+                        <div style="font-size:20px;font-weight:800;color:white">Groupe {{ alert.bloodGroup.code }} requis</div>
+                        <div style="font-size:13px;color:rgba(255,255,255,.75)">{{ alert.healthCenter.name }}</div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding:1.5rem">
+                {% for item in [
+                    {icon:'fa-hospital',      label:'Établissement', value: alert.healthCenter.name},
+                    {icon:'fa-location-dot',  label:'Adresse',       value: alert.healthCenter.address},
+                    {icon:'fa-phone',         label:'Téléphone',     value: alert.healthCenter.phone},
+                    {icon:'fa-calendar',      label:'Date alerte',   value: alert.createdAt|date('d/m/Y à H:i')},
+                    {icon:'fa-users',         label:'Engagements',   value: (alert.engagements|length) ~ ' donneur(s) engagé(s)'}
+                ] %}
+                <div style="display:flex;gap:1rem;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid #f1f5f9">
+                    <i class="fas {{ item.icon }}" style="width:18px;color:#e74c3c;font-size:14px;margin-top:2px;flex-shrink:0"></i>
+                    <span style="font-size:13px;color:#64748b;width:120px;flex-shrink:0">{{ item.label }}</span>
+                    <span style="font-size:13px;font-weight:500;color:#0f172a">{{ item.value }}</span>
+                </div>
+                {% endfor %}
+                {% if alert.message %}
+                <div style="margin-top:1rem;padding:1rem;background:#f8fafc;border-radius:10px;border-left:4px solid #e74c3c">
+                    <div style="font-size:12px;font-weight:600;color:#e74c3c;margin-bottom:.3rem">MESSAGE DU CENTRE</div>
+                    <div style="font-size:14px;color:#334155">{{ alert.message }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# SIDEBAR ACTION #}
+        <div>
+            {% if not app.user %}
+            <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.5rem;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+                <div style="font-size:36px;margin-bottom:1rem">🔒</div>
+                <h5 style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:.5rem">Connexion requise</h5>
+                <p style="font-size:13px;color:#64748b;margin-bottom:1.25rem">Vous devez être connecté pour vous engager.</p>
+                <a href="{{ path('app_login') }}" class="btn-primary-custom" style="width:100%;justify-content:center;margin-bottom:.75rem">
+                    <i class="fas fa-right-to-bracket"></i> Se connecter
+                </a>
+                <a href="{{ path('app_register') }}" class="btn-outline-custom" style="width:100%;justify-content:center">
+                    <i class="fas fa-user-plus"></i> Créer un compte
+                </a>
+            </div>
+
+            {% elseif not is_granted('ROLE_DONOR') %}
+            <div style="background:#fef9ec;border:1px solid #fde68a;border-radius:16px;padding:1.5rem;text-align:center">
+                <i class="fas fa-triangle-exclamation" style="font-size:32px;color:#d97706;margin-bottom:.75rem"></i>
+                <h5 style="font-size:15px;font-weight:700;color:#92400e;margin-bottom:.5rem">Profil donneur requis</h5>
+                <p style="font-size:13px;color:#92400e;margin-bottom:1rem">Complétez votre profil donateur pour vous engager.</p>
+                <a href="{{ path('donor_register') }}" class="btn-primary-custom" style="width:100%;justify-content:center">
+                    <i class="fas fa-heart"></i> Compléter mon profil
+                </a>
+            </div>
+
+            {% elseif alreadyEngaged %}
+            <div style="background:#f0fdf4;border:1px solid #a7f3d0;border-radius:16px;padding:1.5rem;text-align:center">
+                <i class="fas fa-circle-check" style="font-size:32px;color:#16a34a;margin-bottom:.75rem"></i>
+                <h5 style="font-size:15px;font-weight:700;color:#166534;margin-bottom:.5rem">Vous êtes engagé !</h5>
+                <p style="font-size:13px;color:#166534">Le centre a été notifié. Rendez-vous à {{ alert.healthCenter.name }}.</p>
+            </div>
+
+            {% else %}
+            {# Bouton vers le quiz — quiz sur page séparée #}
+            <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:center">
+                <div style="font-size:36px;margin-bottom:1rem">📋</div>
+                <h5 style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:.5rem">Quiz d'éligibilité</h5>
+                <p style="font-size:13px;color:#64748b;margin-bottom:1.25rem">
+                    Avant de vous engager, répondez à quelques questions pour vérifier votre éligibilité.
+                </p>
+                <a href="{{ path('alert_quiz', {id: alert.id}) }}" class="btn-primary-custom" style="width:100%;justify-content:center;padding:12px">
+                    <i class="fas fa-clipboard-check"></i> Passer le quiz d'éligibilité
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+</div>
+{% endblock %}

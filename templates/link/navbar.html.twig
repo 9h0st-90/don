@@ -1,0 +1,67 @@
+<nav class="navbar-damu">
+    <div class="container-custom">
+        <a href="{{ path('app_home') }}" class="navbar-brand-damu">
+            <div class="brand-icon"><i class="fas fa-droplet"></i></div>
+            <div>
+                <div class="brand-name">Damu<span>One</span></div>
+                <div class="brand-sub">Don de sang — Comores</div>
+            </div>
+        </a>
+
+        <div class="nav-links-damu">
+            <a href="{{ path('app_home') }}"   class="nav-link-damu {{ app.request.get('_route') == 'app_home' ? 'active' }}">Accueil</a>
+            <a href="{{ path('alert_list') }}"  class="nav-link-damu {{ app.request.get('_route') starts with 'alert' ? 'active' }}">Alertes</a>
+            {% if is_granted('ROLE_CENTER_ADMIN') %}
+            <a href="{{ path('center_dashboard') }}" class="nav-link-damu {{ app.request.get('_route') starts with 'center' ? 'active' }}">Mon Centre</a>
+            {% endif %}
+            {% if is_granted('ROLE_SUPER_ADMIN') %}
+            <a href="{{ path('admin_dashboard') }}" class="nav-link-damu {{ app.request.get('_route') starts with 'admin' ? 'active' }}">Admin</a>
+            {% endif %}
+        </div>
+
+        <div class="nav-actions-damu">
+            {% if app.user %}
+
+                {# Cloche notifications — isRead() → Twig: notification.read #}
+                {% if is_granted('ROLE_DONOR') %}
+                <a href="{{ path('donor_notifications') }}" class="nav-bell" title="Notifications">
+                    <i class="fas fa-bell fa-sm"></i>
+                    {% set unread = app.user.notifications|filter(n => not n.read)|length %}
+                    {% if unread > 0 %}<span class="bell-badge">{{ unread }}</span>{% endif %}
+                </a>
+                {% endif %}
+
+                <div class="dropdown">
+                    <div class="nav-user-btn" data-bs-toggle="dropdown" style="cursor:pointer">
+                        {# firstName → getFirstName() #}
+                        <div class="nav-avatar">{{ app.user.firstName|first|upper }}</div>
+                        <span style="font-size:13px;font-weight:500;color:#1e293b">{{ app.user.firstName }}</span>
+                        <i class="fas fa-chevron-down fa-xs" style="color:#94a3b8;margin-left:2px"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end mt-2" style="min-width:210px;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,.1);font-size:13px;padding:.5rem">
+                        {% if is_granted('ROLE_DONOR') %}
+                        <li><a class="dropdown-item rounded-2 py-2" href="{{ path('donor_profile') }}"><i class="fas fa-user-circle me-2 text-muted"></i>Mon profil donneur</a></li>
+                        <li><a class="dropdown-item rounded-2 py-2" href="{{ path('donor_history') }}"><i class="fas fa-clock-rotate-left me-2 text-muted"></i>Historique des dons</a></li>
+                        {% else %}
+                        <li><a class="dropdown-item rounded-2 py-2" href="{{ path('donor_register') }}" style="color:#e74c3c"><i class="fas fa-heart me-2"></i>Devenir donneur</a></li>
+                        {% endif %}
+                        {% if is_granted('ROLE_CENTER_ADMIN') %}
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item rounded-2 py-2" href="{{ path('center_dashboard') }}"><i class="fas fa-hospital me-2 text-muted"></i>Dashboard Centre</a></li>
+                        {% endif %}
+                        {% if is_granted('ROLE_SUPER_ADMIN') %}
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item rounded-2 py-2" href="{{ path('admin_dashboard') }}"><i class="fas fa-shield-halved me-2 text-muted"></i>Super Admin</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item rounded-2 py-2 text-danger" href="{{ path('app_logout') }}"><i class="fas fa-right-from-bracket me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </div>
+
+            {% else %}
+                <a href="{{ path('app_login') }}"    class="btn-nav-login">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn-nav-register">S'inscrire</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

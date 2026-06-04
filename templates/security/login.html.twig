@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div style="min-height:calc(100vh - 130px);display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:#f8fafc">
+<div style="width:100%;max-width:420px">
+
+    <div style="text-align:center;margin-bottom:2rem">
+        <div style="width:52px;height:52px;background:#e74c3c;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem">
+            <i class="fas fa-droplet" style="color:white;font-size:22px"></i>
+        </div>
+        <h1 style="font-size:22px;font-weight:800;color:#0f172a;margin:0">Connexion à DamuOne</h1>
+        <p style="font-size:14px;color:#64748b;margin:.4rem 0 0">Entrez vos identifiants pour continuer</p>
+    </div>
+
+    <div style="background:white;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 15px rgba(0,0,0,.05);padding:2rem">
+
+        {% if error %}
+        <div class="flash-msg flash-error" style="margin-bottom:1.25rem">
+            <i class="fas fa-circle-xmark"></i>
+            {{ error.messageKey|trans(error.messageData, 'security') }}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            <div style="margin-bottom:1rem">
+                <label class="form-label-damu" for="email">Adresse email</label>
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" class="form-control-damu"
+                           value="{{ last_username }}" autocomplete="email"
+                           placeholder="votre@email.com" required>
+                </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+                    <label class="form-label-damu" for="password" style="margin:0">Mot de passe</label>
+                </div>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" class="form-control-damu"
+                           autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem">
+                <input type="checkbox" id="remember" name="_remember_me" style="width:16px;height:16px;accent-color:#e74c3c">
+                <label for="remember" style="font-size:13px;color:#475569;cursor:pointer;margin:0">Rester connecté</label>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit" class="btn-primary-custom" style="width:100%;justify-content:center;padding:12px;font-size:14px">
+                <i class="fas fa-right-to-bracket"></i> Se connecter
+            </button>
+        </form>
+    </div>
+
+    <p style="text-align:center;font-size:13px;color:#64748b;margin-top:1.25rem">
+        Pas encore de compte ?
+        <a href="{{ path('app_register') }}" style="color:#e74c3c;font-weight:600">Créer un compte</a>
+    </p>
+</div>
+</div>
+{% endblock %}
